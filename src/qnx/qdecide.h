@@ -81,6 +81,38 @@ static inline Slot *slot_for(Ctl *c, uint64_t s) { return &c->slots[s % QD_SLOTS
 
 static inline double squash(double x) { return 1.0 / (1.0 + exp(-x)); }
 
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+
+static inline void qd_delay_ms(int ms)
+{
+    struct timespec ts = { 0, ms * 1000 * 1000 };
+    nanosleep(&ts, NULL);
+}
+
+/* attach to (or create, then wait for) the ring initializer; NULL on timeout */
+static inline Ctl *qd_attach(int wait_s)
+{
+    for (int i = 0; i < wait_s * 100; i++) {
+        int fd = shm_open(QD_SHM, O_RDWR | O_CREAT, 0666);
+        if (fd >= 0) {
+            struct stat st;
+            if (fstat(fd, &st) == 0 && st.st_size >= (off_t)sizeof(Ctl)) {
+                void *m = mmap(NULL, sizeof(Ctl), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+                close(fd);
+                if (m != MAP_FAILED)
+                    return (Ctl *)m;
+            } else {
+                close(fd);
+            }
+        }
+        qd_delay_ms(10);
+    }
+    return NULL;
+}
+
 /* UDP status to the host (QEMU user-net: 10.0.2.2 -> host loopback) */
 #define QD_UDP_HOST "10.0.2.2"
 #define QD_UDP_PORT 5555

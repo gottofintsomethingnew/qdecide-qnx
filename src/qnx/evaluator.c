@@ -46,11 +46,8 @@ static double eval_p(int role, const SlotIn *in)
 
 int main(void)
 {
-    int shm = shm_open(QD_SHM, O_RDWR, 0666);
-    if (shm < 0) { perror("shm_open"); return 1; }
-    Ctl *c = mmap(NULL, sizeof(Ctl), PROT_READ | PROT_WRITE, MAP_SHARED, shm, 0);
-    if (c == MAP_FAILED) { perror("mmap"); return 1; }
-    while (c->magic != QD_MAGC) ;              /* wait for publisher init */
+    Ctl *c = qd_attach(30);
+    if (!c) { fprintf(stderr, "evaluator: ring attach failed\n"); return 1; }
     printf("evaluator %s: up\n", role_name[ROLE]);
 
     uint64_t f = 1;                              /* next frame to compute */

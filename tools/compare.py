@@ -33,7 +33,7 @@ drift_on, hazard = F.get("drift_on", 500), F.get("hazard", 800)
 recover = F.get("recover", 1000)
 
 def entries(log, act):      # transitions into `act`
-    return [e["f"] for e in log if e["act"] == act]
+    return [e["f"] for e in log if e.get("act") == act]
 
 def window_hits(fs, a, b):
     return [f for f in fs if a <= f < b]
@@ -53,12 +53,11 @@ haz_rule = window_hits(rule_stops, hazard, recover)
 dead_events = [e for e in fused if e.get("ev") == "role_dead"]
 degrade_after = [e for e in fused if dead_events and e.get("f", 0) >= dead_events[0].get("f", 0) and e.get("miss")]
 
-def rule_reading(f):        # what the (drifted) main channel reads at frame f
-    if noise_on <= f < noise_off: return 99  # phantom: no drift model applies
-    dd = max(0.0, f - drift_on) if f >= drift_on else 0
-    bias = 1.2 * min(dd, 300) / 300.0 if f < hazard else 0.0
-    real = 5.0 - 2.0 * min(dd, 300) / 300.0 if drift_on <= f < hazard else 5.5
-    return real + bias
+def rule_reading(f):        # drifted main reading + true clearance at frame f
+    dd = max(0.0, min(f - drift_on, 300)) if f >= drift_on else 0
+    bias = 1.2 * dd / 300.0
+    real = 5.0 - 2.0 * dd / 300.0 if f < hazard else (5.5 if f >= recover else 1.5)
+    return real + bias, real
 
 L = []
 add = L.append
@@ -70,23 +69,25 @@ add("| STOPs in the hazard window (must be >0) | %d | %d |" % (len(haz_rule), le
 add("| derates (SLOW) in the drift window | %d | %d |" % (len([f for f in rule_slow if noise_off <= f < hazard]), len(drift_catch)))
 add("")
 if first_catch is not None:
-    add("**Drift caught early:** first fused derate at frame %d "
-        "(true clearance %.2f m, drifted sensor reading %.2f m; the rule stayed "
-        "CONTINUE because the drifted reading was far from its 3.5 m threshold)."
-        % (first_catch, rule_reading(first_catch) - 0, rule_reading(first_catch)))
+    reading, real = rule_reading(first_catch)
+    add("**Drift caught early:** first fused derate at frame %d (true clearance %.2f m; "
+        "the drifted main channel read %.2f m, far from the rule's 3.5 m threshold, so the "
+        "baseline stayed CONTINUE - the derate came from collapsed sensor trust instead)."
+        % (first_catch, real, reading))
 else:
     add("**Drift catch:** no fused derate observed in the drift window.")
 add("")
 for e in dead_events:
-    add("**Role death (dropout injection):** health evaluator killed around frame %s; "
-        "fusion declared it dead and degraded to the deterministic rule for %d subsequent action change(s)."
+    add("**Role death (dropout injection):** health evaluator killed at frame %s; "
+        "fusion declared it dead, kept the remaining evaluators plus the deterministic "
+        "rule floor, and degraded to pure rule output on %d action change(s) after the death."
         % (e.get("f"), len(degrade_after)))
 add("")
 add("Vetoes of doubted echoes (REROUTE instead of STOP): %d" % len(fused_rerout))
 add("")
 add("\nRaw action logs\n")
-add("- rule:  " + "  ".join("%s@%s" % (e["act"], e["f"]) for e in rule))
-add("- fused: " + "  ".join("%s@%s" % (e["act"], e["f"]) for e in fused))
+add("- rule:  " + "  ".join("%s@%s" % (e["act"], e["f"]) for e in rule if "act" in e))
+add("- fused: " + "  ".join("%s@%s" % (e["act"], e["f"]) for e in fused if "act" in e))
 
 out = os.path.join(os.path.dirname(IN), "..", "host", "metrics.md")
 os.makedirs(os.path.dirname(out), exist_ok=True)

@@ -27,6 +27,7 @@ int main(void)
                   MAP_SHARED, shm, 0);
     if (c == MAP_FAILED) { perror("mmap"); return 1; }
     memset(c, 0, sizeof *c);
+    __sync_synchronize();                      /* init before publishing magic */
     c->magic = QD_MAGC; c->run = 1;
 
     int fd = udp_open();

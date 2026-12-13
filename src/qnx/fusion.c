@@ -31,11 +31,8 @@ typedef struct {
 
 int main(void)
 {
-    int shm = shm_open(QD_SHM, O_RDWR, 0666);
-    if (shm < 0) { perror("shm_open"); return 1; }
-    Ctl *c = mmap(NULL, sizeof(Ctl), PROT_READ | PROT_WRITE, MAP_SHARED, shm, 0);
-    if (c == MAP_FAILED) { perror("mmap"); return 1; }
-    while (c->magic != QD_MAGC) ;              /* wait for publisher init */
+    Ctl *c = qd_attach(30);
+    if (!c) { fprintf(stderr, "fusion: ring attach failed\n"); return 1; }
     int fd = udp_open();
     printf("fusion: up\n");
 
@@ -107,11 +104,10 @@ int main(void)
                 else if (pC > 0.75)                act = ACT_SLOW;
                 else if (rule == ACT_SLOW)         act = ACT_SLOW;
                 else                               act = ACT_CONT;
-                if (rule == ACT_STOP && !missed_live &&
-                    (pP < 0.5 || pH < 0.5)) {      /* doubted echo, no stop */
-                    act = ACT_REROUTE;
-                    m.veto++;
-                }
+                /* phantom veto: rule STOP doubted by sensing, and the echo
+                   rides on vibration (the phantom signature) */
+                if (rule == ACT_STOP && sl->in.vib_g > 0.8 && pP < 0.5)
+                    { act = ACT_REROUTE; m.veto++; }
                 if (act == ACT_SLOW && rule == ACT_CONT) m.early_derate++;
                 if (act != rule) m.disagree++;
             }

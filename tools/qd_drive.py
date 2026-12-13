@@ -35,7 +35,7 @@ print("starting qemu...", flush=True)
 p = subprocess.Popen(ARGS, cwd=OUT, stdin=subprocess.PIPE,
                      stdout=log, stderr=subprocess.STDOUT,
                      creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-m, chunk = wait_for_prompt(CONSOLE, p)
+m, chunk = wait_for_prompt(CONSOLE, timeout=240)
 print("PROMPT-MARKER:", m, flush=True)
 
 def send(cmd, wait=2):
@@ -48,7 +48,7 @@ send("export PATH=/usr/bin:$PATH")
 send("echo /usr/bin/fusion /usr/bin/sensors", 3)
 send("fusion &", 3)
 send("evaluator_p & evaluator_h & evaluator_c &", 3)
-send("(sleep 10; slay evaluator_h) &", 1)   # dropout injection at guest t=10 s
+send("(sleep 12; slay evaluator_h) &", 1)   # dropout lands in recovery phase
 send("sensors &", 3)
 time.sleep(100)                              # scenario: ~30 guest-s under TCG
 send("echo DEMO_DONE", 3)
