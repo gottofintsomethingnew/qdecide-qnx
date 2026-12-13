@@ -2,3 +2,6 @@ o/
 vm/output/
 tools/*.log
 host/*.tmp
+vm/local/misc_files/
+vm/local/ssh-ident
+vm/local/valgrind.files
