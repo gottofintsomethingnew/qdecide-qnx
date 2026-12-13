@@ -64,8 +64,12 @@ int main(void)
             sl->d[ROLE].p = eval_p(ROLE, &sl->in);
             sl->d[ROLE].done_ns = now_ns_u();
             __sync_synchronize();
+            if (sl->seq != s) continue;          /* rewritten mid-frame */
             sl->d[ROLE].ready = 1;
             __sync_fetch_and_or(&sl->mask, 1u << ROLE);
+            /* shortcut: a lap between re-check and the mask OR can still mark
+               stale ready; closes only with seq-tagged decisions. Upgrade if a
+               consumer can stall > 1.28 s (128 slots at 100 Hz). */
             f = s + 1;
         }
     }

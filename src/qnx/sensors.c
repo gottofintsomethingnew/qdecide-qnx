@@ -73,6 +73,7 @@ int main(void)
         for (int r = 0; r < N_EVALS; r++) { s->d[r].ready = 0; s->d[r].p = 0; }
         __sync_synchronize();
         s->seq = in.seq;
+        __sync_synchronize();                  /* slot visible before ticker */
         c->wseq = in.seq;
 
         /* baseline rule (operates on the MAIN channel, as deployed today) */

@@ -10,7 +10,14 @@ import json, sys, os
 IN = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\mzaki\hackathon\qdecide\tools\qd_udp.log"
 truth, rule, fused = [], [], []
 
-for line in open(IN, encoding="utf-8", errors="replace"):
+# only the LAST demo run in an append-mode log (events after its "start")
+lines = open(IN, encoding="utf-8", errors="replace").read().splitlines()
+start_idx = 0
+for i, line in enumerate(lines):
+    if '"ev":"start"' in line or '"ev": "start"' in line:
+        start_idx = i
+
+for line in lines[start_idx:]:
     if "|" not in line:
         continue
     js = line.rsplit("|", 1)[1].strip()
