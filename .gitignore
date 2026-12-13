@@ -1,5 +1,6 @@
 o/
 vm/output/
+vm/build_log.txt
 tools/*.log
 host/*.tmp
 vm/local/misc_files/
