@@ -1,0 +1,6 @@
+# qdecide demo payload: all five binaries into the IFS at /usr/bin
+[perms=0755] /usr/bin/sensors=C:/Users/mzaki/hackathon/qdecide/o/sensors
+[perms=0755] /usr/bin/evaluator_p=C:/Users/mzaki/hackathon/qdecide/o/evaluator_p
+[perms=0755] /usr/bin/evaluator_h=C:/Users/mzaki/hackathon/qdecide/o/evaluator_h
+[perms=0755] /usr/bin/evaluator_c=C:/Users/mzaki/hackathon/qdecide/o/evaluator_c
+[perms=0755] /usr/bin/fusion=C:/Users/mzaki/hackathon/qdecide/o/fusion

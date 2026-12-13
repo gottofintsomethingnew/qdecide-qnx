@@ -1,0 +1,4 @@
+o/
+vm/output/
+tools/*.log
+host/*.tmp
