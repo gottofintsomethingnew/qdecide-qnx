@@ -8,7 +8,7 @@
 
 **Drift caught early:** first fused derate at frame 567 (true clearance 4.55 m; the drifted main channel read 4.82 m, far from the rule's 3.5 m threshold, so the baseline stayed CONTINUE - the derate came from collapsed sensor trust instead).
 
-**Role death (dropout injection):** health evaluator killed at frame 962; fusion declared it dead, kept the remaining evaluators plus the deterministic rule floor, and degraded to pure rule output on 0 action change(s) after the death.
+**Role death (dropout injection):** health evaluator killed at frame 959; fusion declared it dead, kept the remaining evaluators plus the deterministic rule floor, and degraded to pure rule output on 0 action change(s) after the death.
 
 Vetoes of doubted echoes (REROUTE instead of STOP): 42
 

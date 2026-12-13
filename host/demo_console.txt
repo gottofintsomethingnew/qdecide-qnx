@@ -16,11 +16,11 @@ overriding mask for controller 2, vector_base 0
 # ---> Starting devb
 export PATH=/usr/bin:$PATH
 # ---> Mounting file systems
----> Mounting file systems
 Path=0 - Intel 82371SB
  target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
 Path=1 - Intel 82371SB
- target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+---> Mounting file systems
+
 ---> Starting Networking
 echo /usr/bin/fusion /usr/bin/sensors
 /usr/bin/fusion /usr/bin/sensors
@@ -37,16 +37,16 @@ fusion &
 # evaluator_p & evaluator_h & evaluator_c &
 [2] 376850
 [3] 376852
-[4] 376854
+[4] 380949
 # (sleep 12; slay evaluator_h) &
-[5] 573461
+[5] 573462
 # sensors &
 [6] 577560
 # sensors: up, 1150 frames scripted
-evaluator context: up
 evaluator health: up
-evaluator perception: up
 fusion: up
+evaluator perception: up
+evaluator context: up
 
 ==== fusion summary ====
 frames_processed     1150
@@ -58,13 +58,13 @@ misses_perception 0
 misses_health     4
 misses_context    0
 dead_notices         1
-dead_frames          189
+dead_frames          192
 phantom_vetoes       57
 early_derates        347
 degraded_frames      4
 disagreement_frames  404
-lat_collect_us_mean  4074.7
-lat_action_us_mean   4134.5
+lat_collect_us_mean  4083.4
+lat_action_us_mean   4142.3
 sensors: done
 echo DEMO_DONE
 DEMO_DONE
