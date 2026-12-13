@@ -1,0 +1,82 @@
+c[?7l[2J[0mSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+
+
+iPXE (http://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+3EFD1E30+3EF31E30 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM..
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+export PATH=/usr/bin:$PATH
+# ---> Mounting file systems
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Starting Networking
+echo /usr/bin/fusion /usr/bin/sensors
+/usr/bin/fusion /usr/bin/sensors
+# ---> Starting sshd
+---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+fusion &
+[1] 372738
+# evaluator_p & evaluator_h & evaluator_c &
+[2] 376850
+[3] 376852
+[4] 376854
+# (sleep 12; slay evaluator_h) &
+[5] 573461
+# sensors &
+[6] 577560
+# sensors: up, 1150 frames scripted
+evaluator context: up
+evaluator health: up
+evaluator perception: up
+fusion: up
+
+==== fusion summary ====
+frames_processed     1150
+action_CONTINUE 546
+action_SLOW     347
+action_REROUTE  57
+action_STOP     200
+misses_perception 0
+misses_health     4
+misses_context    0
+dead_notices         1
+dead_frames          189
+phantom_vetoes       57
+early_derates        347
+degraded_frames      4
+disagreement_frames  404
+lat_collect_us_mean  4074.7
+lat_action_us_mean   4134.5
+sensors: done
+echo DEMO_DONE
+DEMO_DONE
+[6] + Done                 sensors 
+[5] - Done (1)             ( sleep 12 ; slay evaluator_h ) 
+[4]   Done                 evaluator_c 
+[3]   Terminated           evaluator_h 
+[2]   Done                 evaluator_p 
+[1]   Done                 fusion 
+# slay fusion sensors evaluator_p evaluator_c
+slay: Unable to find process 'fusion'
+slay: Unable to find process 'sensors'
+slay: Unable to find process 'evaluator_p'
+slay: Unable to find process 'evaluator_c'
+# 
